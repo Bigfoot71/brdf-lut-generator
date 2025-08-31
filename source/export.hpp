@@ -201,4 +201,30 @@ inline bool exportToDDS(const uint16_t* data, uint32_t width, uint32_t height, c
     return true;
 }
 
+inline bool exportToRaw(const vec2* data, uint32_t width, uint32_t height, const char* filename)
+{
+    std::ofstream file(filename, std::ios::binary);
+    if (!file.is_open()) {
+        return false;
+    }
+
+    file.write(reinterpret_cast<const char*>(data), width * height * sizeof(vec2));
+    file.close();
+
+    return true;
+}
+
+inline bool exportToRaw(const uint16_t* data, uint32_t width, uint32_t height, const char* filename)
+{
+    std::ofstream file(filename, std::ios::binary);
+    if (!file.is_open()) {
+        return false;
+    }
+
+    file.write(reinterpret_cast<const char*>(data), width * height * 2 * sizeof(uint16_t));
+    file.close();
+
+    return true;
+}
+
 #endif // EXPORT_HPP
