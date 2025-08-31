@@ -22,30 +22,7 @@
  * SOFTWARE.
  */
 
-/**
- * MIT License
- * 
- * Copyright (c) 2025 Le Juez Victor
- * 
- * Permission is hereby granted, free of charge, to any person obtaining a copy
- * of this software and associated documentation files (the "Software"), to deal
- * in the Software without restriction, including without limitation the rights
- * to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
- * copies of the Software, and to permit persons to whom the Software is
- * furnished to do so, subject to the following conditions:
- * 
- * The above copyright notice and this permission notice shall be included in all
- * copies or substantial portions of the Software.
- * 
- * THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
- * IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
- * FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
- * AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
- * LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
- * OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
- * SOFTWARE.
- */
-
+#include <algorithm>
 #include <iostream>
 #include <string>
 #include <cstdlib>
@@ -62,7 +39,7 @@ void printUsage(const char* programName)
     std::cout << "Options:\n";
     std::cout << "  -d, --dimensions DIMENSIONS Size of the LUT (default: 512)\n";
     std::cout << "  -s, --samples SAMPLES       Number of samples for generation (default: 1024)\n";
-    std::cout << "  -o, --output PATH           Output file path (default: brdf_lut.dds)\n";
+    std::cout << "  -o, --output PATH           Output file path (default: brdf_lut)\n";
     std::cout << "  -f, --format FORMAT         Output format: 16 or 32 (bit float) (default: 16)\n";
     std::cout << "  -t, --type TYPE             Output type: dds or raw (default: dds)\n";
     std::cout << "  --help                      Show this help message\n\n";
@@ -71,12 +48,33 @@ void printUsage(const char* programName)
     std::cout << "  " << programName << " --dimensions 256 --samples 512 --format 16 --type raw\n";
 }
 
+bool endsWithIgnoreCase(const std::string& str, const std::string& suffix)
+{
+    if (suffix.length() > str.length()) {
+        return false;
+    }
+    std::string strLower = str;
+    std::string suffixLower = suffix;
+    std::transform(strLower.begin(), strLower.end(), strLower.begin(), ::tolower);
+    std::transform(suffixLower.begin(), suffixLower.end(), suffixLower.begin(), ::tolower);
+    return strLower.compare(strLower.length() - suffixLower.length(), suffixLower.length(), suffixLower) == 0;
+}
+
+std::string ensureCorrectExtension(const std::string& filePath, const std::string& outputType)
+{
+    std::string extension = "." + outputType;
+    if (endsWithIgnoreCase(filePath, extension)) {
+        return filePath;
+    }
+    return filePath + extension;
+}
+
 int main(int argc, char* argv[])
 {
     // Default parameters
     uint32_t dimensions = 512;
     uint32_t sampleCount = 1024;
-    std::string outputPath = "brdf_lut.dds";
+    std::string outputPath = "brdf_lut";
     int format = 16; // 16-bit or 32-bit float
     std::string outputType = "dds"; // dds or raw
 
@@ -123,6 +121,9 @@ int main(int argc, char* argv[])
             return 1;
         }
     }
+
+    // Ensure the correct extension is present
+    outputPath = ensureCorrectExtension(outputPath, outputType);
 
     // Display configuration
     std::cout << "BRDF LUT Generator Configuration:\n";
