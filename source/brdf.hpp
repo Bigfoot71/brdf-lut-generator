@@ -150,7 +150,7 @@ inline vec2* generateBrdfLut(uint32_t size, uint32_t sampleCount)
     for (uint32_t y = 0; y < size; y++) {
         for (uint32_t x = 0; x < size; x++) {
 			float NdotV = (static_cast<float>(x) + 0.5f) * tx;
-			float roughness = (static_cast<float>(y) + 0.5f) * tx;
+			float roughness = 1.0f - (static_cast<float>(y) + 0.5f) * tx;
             data[y * size + x] = brdf::IntegrateBRDF(NdotV, roughness, sampleCount);
         }
     }
