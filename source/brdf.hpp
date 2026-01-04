@@ -86,7 +86,7 @@ inline float GeometrySchlickGGX(float NdotV, float roughness)
 	float nom = NdotV;
 	float denom = NdotV * (1.0f - k) + k;
 
-	return nom / denom;
+	return nom / std::max(denom, 1e-4f);
 }
 
 inline float GeometrySmith(float roughness, float NoV, float NoL)
@@ -149,8 +149,8 @@ inline vec2* generateBrdfLut(uint32_t size, uint32_t sampleCount)
     #pragma omp parallel for collapse(2) schedule(dynamic, 64)
     for (uint32_t y = 0; y < size; y++) {
         for (uint32_t x = 0; x < size; x++) {
-			float NdotV = (static_cast<float>(x) + 0.5f) * tx;
-			float roughness = 1.0f - (static_cast<float>(y) + 0.5f) * tx;
+			float roughness = (static_cast<float>(y) + 0.5f) * tx;
+			float NdotV = std::max((static_cast<float>(x) + 0.5f) * tx, 1e-3f);
             data[y * size + x] = brdf::IntegrateBRDF(NdotV, roughness, sampleCount);
         }
     }
