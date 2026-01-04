@@ -76,7 +76,7 @@ int main(int argc, char* argv[])
     uint32_t sampleCount = 1024;
     std::string outputPath = "brdf_lut";
     int format = 16; // 16-bit or 32-bit float
-    std::string outputType = "dds"; // dds or raw
+    std::string outputType = "raw"; // dds or raw
 
     // Parse command line arguments
     for (int i = 1; i < argc; i++) {
